@@ -1,3 +1,10 @@
 .env
 
 data/*
+checkpoints/
+*.pth
+*.pt
+__pycache__/
+.ipynb_checkpoints/
+.env
+.venv/
