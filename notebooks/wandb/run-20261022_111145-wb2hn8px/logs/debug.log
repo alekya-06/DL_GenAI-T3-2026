@@ -1,0 +1,99 @@
+2026-10-22 11:11:45,822 INFO    MainThread:2764 [wandb_setup.py:_flush():81] Current SDK version is 0.30.0
+2026-10-22 11:11:45,822 INFO    MainThread:2764 [wandb_setup.py:_flush():81] Configure stats pid to 2764
+2026-10-22 11:11:45,822 INFO    MainThread:2764 [wandb_setup.py:_flush():81] Loading settings from environment variables
+2026-10-22 11:11:45,822 INFO    MainThread:2764 [wandb_init.py:setup_run_log_directory():739] Logging user logs to /Users/rkduvvur/personal/DL_GenAI-T3-2026/notebooks/wandb/run-20261022_111145-wb2hn8px/logs/debug.log
+2026-10-22 11:11:45,822 INFO    MainThread:2764 [wandb_init.py:setup_run_log_directory():740] Logging internal logs to /Users/rkduvvur/personal/DL_GenAI-T3-2026/notebooks/wandb/run-20261022_111145-wb2hn8px/logs/debug-internal.log
+2026-10-22 11:11:45,822 INFO    MainThread:2764 [wandb_init.py:monkeypatch_ipython():658] configuring jupyter hooks <wandb.sdk.wandb_init._WandbInit object at 0x121ce0e00>
+2026-10-22 11:11:45,823 INFO    MainThread:2764 [wandb_init.py:init():783] calling init triggers
+2026-10-22 11:11:45,823 INFO    MainThread:2764 [wandb_init.py:init():788] wandb.init called with sweep_config: {}
+config: {'architecture': 'Unet', 'encoder': 'resnet34', 'encoder_weights': 'imagenet', 'input_height': 128, 'input_width': 800, 'num_classes': 4, 'batch_size': 8, 'learning_rate': 0.0001, 'optimizer': 'AdamW', 'loss': 'BCE + Dice', 'epochs': 10, '_wandb': {}}
+2026-10-22 11:11:45,823 INFO    MainThread:2764 [wandb_init.py:init():831] starting backend
+2026-10-22 11:11:45,823 INFO    MainThread:2764 [wandb_init.py:init():846] sending inform_init request
+2026-10-22 11:11:46,291 INFO    MainThread:2764 [wandb_init.py:init():851] backend started and connected
+2026-10-22 11:11:46,293 INFO    MainThread:2764 [wandb_run.py:_label_probe_notebook():1213] probe notebook
+2026-10-22 11:11:46,293 INFO    MainThread:2764 [wandb_init.py:init():921] updated telemetry
+2026-10-22 11:11:46,372 INFO    MainThread:2764 [wandb_init.py:init():944] communicating run to backend with 90.0 second timeout
+2026-10-22 11:11:47,518 INFO    MainThread:2764 [wandb_init.py:init():981] starting run threads in backend
+2026-10-22 11:11:47,584 INFO    MainThread:2764 [wandb_run.py:_console_start():2531] atexit reg
+2026-10-22 11:11:47,584 INFO    MainThread:2764 [wandb_run.py:_redirect():2381] redirect: wrap_raw
+2026-10-22 11:11:47,584 INFO    MainThread:2764 [wandb_run.py:_redirect():2450] Wrapping output streams.
+2026-10-22 11:11:47,584 INFO    MainThread:2764 [wandb_run.py:_redirect():2473] Redirects installed.
+2026-10-22 11:11:47,588 INFO    MainThread:2764 [wandb_init.py:init():1019] run started, returning control to user process
+2026-10-22 11:11:47,588 INFO    MainThread:2764 [wandb_watch.py:_watch():69] Watching
+2026-10-22 11:11:47,589 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:11:47,589 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:11:47,593 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:11:47,594 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:11:47,594 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:11:47,598 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:11:47,599 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:11:47,599 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:11:47,603 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:11:47,603 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:11:47,603 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:11:47,608 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:15:39,472 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:15:39,472 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:17:18,500 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:17:18,502 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:17:18,502 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:17:19,337 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:17:19,339 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:17:19,340 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:17:20,868 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:17:20,871 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:17:20,872 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:17:50,450 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:17:50,451 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:17:50,452 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:25,892 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:25,895 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:25,896 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:29,821 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:29,823 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:29,823 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:31,551 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:31,554 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:31,554 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:32,340 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:32,349 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:32,349 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:33,572 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:33,574 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:33,574 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:34,637 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:34,639 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:34,639 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:39,190 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:39,193 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:39,193 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:39,202 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:39,203 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:39,203 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:39,859 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:39,861 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:39,861 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:44,546 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:44,550 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:44,550 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:45,211 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:45,214 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:45,214 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:49,390 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:49,393 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:49,394 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:49,485 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:49,487 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:49,487 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:19:49,663 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 11:19:49,668 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] [no run ID] not saving jupyter notebook
+2026-10-22 11:19:49,669 INFO    MainThread:2764 [wandb_init.py:_post_run_cell_hook():613] [no run ID] pausing backend
+2026-10-22 11:20:01,141 INFO    MainThread:2764 [wandb_init.py:_pre_run_cell_hook():624] [no run ID] resuming backend
+2026-10-22 12:02:04,346 INFO    MainThread:2764 [wandb_run.py:_finish():2303] finishing run 24f2000039-dlgenai-project/24f2000039-t32026/wb2hn8px
+2026-10-22 12:02:04,693 INFO    MainThread:2764 [jupyter.py:save_history():441] not saving jupyter history
+2026-10-22 12:02:04,693 INFO    MainThread:2764 [jupyter.py:save_ipynb():368] not saving jupyter notebook
+2026-10-22 12:02:04,693 INFO    MainThread:2764 [wandb_init.py:_jupyter_teardown():637] cleaning up jupyter logic
+2026-10-22 12:02:04,693 INFO    MainThread:2764 [wandb_run.py:_atexit_cleanup():2498] got exitcode: 0
+2026-10-22 12:02:04,693 INFO    MainThread:2764 [wandb_run.py:_restore():2480] restore
+2026-10-22 12:02:04,694 INFO    MainThread:2764 [wandb_run.py:_restore():2486] restore done
+2026-10-22 12:02:10,012 INFO    MainThread:2764 [wandb_run.py:_footer_sync_info():3901] logging synced files
