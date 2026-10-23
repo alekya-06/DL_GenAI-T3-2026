@@ -4,7 +4,6 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-
 DEFECT_TYPES = ["defect_a", "defect_b", "defect_c", "defect_d"]
 
 
@@ -23,23 +22,47 @@ def rle_decode(rle, height: int, width: int) -> np.ndarray:
     return mask.reshape((height, width), order="F")
 
 
-def bce_dice_loss(
-    logits: torch.Tensor,
-    targets: torch.Tensor,
-    bce_weight: float = 0.5,
-    dice_weight: float = 0.5,
-    smooth: float = 1e-6,
-) -> torch.Tensor:
-    """Differentiable multilabel BCE + Dice loss for training."""
-    targets = targets.float()
-    bce = F.binary_cross_entropy_with_logits(logits, targets)
-    probs = torch.sigmoid(logits)
-    intersection = (probs * targets).sum(dim=(2, 3))
-    denominator = probs.sum(dim=(2, 3)) + targets.sum(dim=(2, 3))
-    dice = (2.0 * intersection + smooth) / (denominator + smooth)
-    dice_loss = 1.0 - dice.mean()
-    return bce_weight * bce + dice_weight * dice_loss
 
+def bce_dice_loss(
+    logits,
+    targets,
+    class_weights=(2.0, 2.0, 1.0, 1.0),
+    bce_weight=0.5,
+    dice_weight=0.5,
+    eps=1e-7,
+):
+    
+    targets = targets.float()
+
+    # Per-class BCE: (N, C, H, W) -> (C,)
+    bce = F.binary_cross_entropy_with_logits(
+        logits, targets, reduction="none"
+    ).mean(dim=(0, 2, 3))
+
+    # Per-class soft Dice loss
+    probs = torch.sigmoid(logits)
+
+    intersection = (probs * targets).sum(dim=(0, 2, 3))
+    denominator = (probs.sum(dim=(0, 2, 3)) + targets.sum(dim=(0, 2, 3)))
+
+    dice_loss = 1 - ((2 * intersection + eps) / (denominator + eps))
+
+    weights = torch.as_tensor(
+        class_weights,
+        device=logits.device,
+        dtype=logits.dtype,
+    )
+
+    weights = weights / weights.sum()
+
+    total_loss = (
+        weights * (
+            bce_weight * bce
+            + dice_weight * dice_loss
+        )
+    ).sum()
+
+    return total_loss
 
 @torch.no_grad()
 def validate(model, loader, device, criterion=bce_dice_loss, threshold=0.5):
