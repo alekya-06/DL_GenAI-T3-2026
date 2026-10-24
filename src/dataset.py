@@ -10,7 +10,7 @@ from torch.utils.data import Dataset, DataLoader, WeightedRandomSampler
 from torchvision import transforms
 from torchvision.transforms import functional as TF
 
-from utils import DEFECT_TYPES, rle_decode
+from utils import DEFECT_TYPES, rle_decode, build_area_aware_weights
 
 
 # Keep augmentation settings in one place for easy experiment changes.
@@ -92,7 +92,7 @@ def make_loaders(
     oversample_a_b=False,
     a_oversample_factor=2.0,
     b_oversample_factor=3.0,
-    area_aware_sampling=False,
+    area_aware_sampling=True,
     small_component_max_area=100,
     small_ab_bonus=2.0,
     max_sample_weight=5.0,

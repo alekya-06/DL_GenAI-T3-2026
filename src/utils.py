@@ -278,3 +278,226 @@ def build_area_aware_weights(
         raise ValueError("Sampling weights must be finite and positive.")
 
     return weights
+
+import numpy as np
+
+def tune_class_thresholds(
+    probabilities,
+    targets,
+    initial_thresholds=(0.5, 0.5, 0.5, 0.5),
+    threshold_ranges=None,
+    steps=13,
+    rounds=2,
+):
+    """
+    Coordinate-search per-class thresholds using competition_score().
+    probabilities and targets: (N, 4, H, W)
+    """
+    if threshold_ranges is None:
+        threshold_ranges = [
+            (0.20, 0.70),  # A
+            (0.10, 0.60),  # B
+            (0.30, 0.70),  # C
+            (0.30, 0.70),  # D
+        ]
+
+    thresholds = np.array(initial_thresholds, dtype=float)
+
+    best_score = competition_score(
+        probabilities, targets, thresholds,
+        return_details=False,
+    )
+
+    for round_idx in range(rounds):
+        changed = False
+
+        for class_idx, (low, high) in enumerate(threshold_ranges):
+            candidates = np.linspace(low, high, steps)
+
+            class_best_threshold = thresholds[class_idx]
+            class_best_score = best_score
+
+            for candidate in candidates:
+                trial = thresholds.copy()
+                trial[class_idx] = candidate
+
+                score = competition_score(
+                    probabilities,
+                    targets,
+                    trial,
+                    return_details=False,
+                )
+
+                if score > class_best_score:
+                    class_best_score = score
+                    class_best_threshold = candidate
+
+            if class_best_threshold != thresholds[class_idx]:
+                thresholds[class_idx] = class_best_threshold
+                best_score = class_best_score
+                changed = True
+
+        print(
+            f"Round {round_idx + 1}: "
+            f"thresholds={np.round(thresholds, 3)}, "
+            f"score={best_score:.6f}"
+        )
+
+        if not changed:
+            break
+
+    return thresholds, best_score
+
+
+def run_class_thresholds(
+    model,
+    val_loader,
+    device,
+    initial_thresholds=(0.5, 0.5, 0.5, 0.5),
+    threshold_ranges=None,
+    steps=13,
+    rounds=2,
+):
+    """
+    Tune per-class thresholds using the validation competition metric.
+
+    Returns:
+        best_thresholds: NumPy array of four thresholds (A, B, C, D)
+        best_score: Best validation competition score
+    """
+    if threshold_ranges is None:
+        threshold_ranges = [
+            (0.20, 0.70), # Defect A
+            (0.10, 0.60), # Defect B
+            (0.30, 0.70), # Defect C
+            (0.30, 0.70), # Defect D
+        ]
+
+    # Collect predictions once; no model retraining is needed.
+    probabilities, targets = collect_validation_probabilities(
+        model, val_loader, device
+    )
+
+    thresholds = np.asarray(initial_thresholds, dtype=float).copy()
+
+    best_score = competition_score(
+        probabilities, targets, thresholds, return_details=False
+    )
+
+    print(f"Initial score: {best_score:.6f}")
+
+    for round_idx in range(rounds):
+        changed = False
+
+        for class_idx, (low, high) in enumerate(threshold_ranges):
+            candidates = np.linspace(low, high, steps)
+            class_best_threshold = thresholds[class_idx]
+            class_best_score = best_score
+
+            for candidate in candidates:
+                trial = thresholds.copy()
+                trial[class_idx] = candidate
+
+                score = competition_score(
+                    probabilities,
+                    targets,
+                    thresholds=trial,
+                    return_details=False,
+                )
+
+                if score > class_best_score:
+                    class_best_score = score
+                    class_best_threshold = candidate
+
+            if class_best_threshold != thresholds[class_idx]:
+                thresholds[class_idx] = class_best_threshold
+                best_score = class_best_score
+                changed = True
+
+            print(
+                f" {DEFECT_TYPES[class_idx]}: "
+                f"threshold={thresholds[class_idx]:.3f}, "
+                f"score={best_score:.6f}"
+            )
+
+        print(
+            f"Round {round_idx + 1}/{rounds}: "
+            f"thresholds={np.round(thresholds, 3)}, "
+            f"score={best_score:.6f}"
+        )
+
+        if not changed:
+            break
+
+    return thresholds, best_score
+
+def masks_to_class_ids(masks):
+    """
+    Convert masks (N, 4, H, W) to class IDs (N, H, W).
+    Background = 0, A = 1, B = 2, C = 3, D = 4.
+    """
+    masks = masks >= 0.5
+
+    if masks.shape[1] != 4:
+        raise ValueError("Expected four defect mask channels.")
+
+    overlap_count = masks.sum(dim=1)
+
+    if torch.any(overlap_count > 1):
+        raise ValueError(
+            "Overlapping defect masks found; expected mutually exclusive classes."
+        )
+
+    class_ids = torch.zeros(
+        masks.shape[0],
+        masks.shape[2],
+        masks.shape[3],
+        dtype=torch.long,
+        device=masks.device,
+    )
+
+    for channel in range(4):
+        class_ids[masks[:, channel]] = channel + 1
+
+    return class_ids
+
+
+
+def multiclass_ce_dice_loss(
+    logits,
+    targets,
+    dice_weight=0.5,
+    eps=1e-7,
+):
+    """
+    logits: (N, 5, H, W)
+    targets: (N, H, W), integer IDs 0..4
+    """
+    targets = targets.long()
+
+    ce = F.cross_entropy(logits, targets)
+
+    probs = torch.softmax(logits, dim=1)
+    one_hot = F.one_hot(
+        targets, num_classes=logits.shape[1]
+    ).permute(0, 3, 1, 2).float()
+
+    # Calculate Dice for foreground classes A, B, C, D.
+    probs_fg = probs[:, 1:]
+    targets_fg = one_hot[:, 1:]
+
+    intersection = (probs_fg * targets_fg).sum(dim=(0, 2, 3))
+    denominator = (
+        probs_fg.sum(dim=(0, 2, 3))
+        + targets_fg.sum(dim=(0, 2, 3))
+    )
+
+    dice_per_class = (
+        2 * intersection + eps
+    ) / (denominator + eps)
+
+    dice_loss = 1 - dice_per_class.mean()
+
+    return (1 - dice_weight) * ce + dice_weight * dice_loss
+
+
