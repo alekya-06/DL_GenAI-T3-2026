@@ -3,9 +3,10 @@ from __future__ import annotations
 import numpy as np
 import torch
 import torch.nn.functional as F
+from torch.utils.data import WeightedRandomSampler
+import cv2 
 
 DEFECT_TYPES = ["defect_a", "defect_b", "defect_c", "defect_d"]
-
 
 def rle_decode(rle, height: int, width: int) -> np.ndarray:
     """Decode a column-major RLE string into a binary mask."""
@@ -165,3 +166,115 @@ def collect_validation_probabilities(model, loader, device):
         all_probs.append(probs)
         all_targets.append(masks.numpy())
     return np.concatenate(all_probs, axis=0), np.concatenate(all_targets, axis=0)
+
+
+
+def has_small_rle_component(rle, height, width, max_area=100):
+    """Return True if an RLE mask contains a component <= max_area pixels."""
+    if not isinstance(rle, str) or not rle.strip():
+        return False
+
+    mask = rle_decode(rle, int(height), int(width))
+
+    if mask.sum() == 0:
+        return False
+
+    num_labels, labels, stats, centroids = (
+        cv2.connectedComponentsWithStats(
+            mask,
+            connectivity=8,
+        )
+    )
+
+    # Component 0 is background.
+    component_areas = stats[1:, cv2.CC_STAT_AREA]
+
+    return bool(np.any(component_areas <= max_area))
+
+
+def build_area_aware_weights(
+    train_ids,
+    annotations_df,
+    a_oversample_factor=1.5,
+    b_oversample_factor=1.5,
+    small_ab_bonus=2.0,
+    small_component_max_area=100,
+    max_sample_weight=5.0,
+):
+    """
+    Build per-image sampling weights using defect presence and
+    small connected components of A/B.
+
+    Weight formula:
+        1
+        + (A factor - 1) if A is present
+        + (B factor - 1) if B is present
+        + small_ab_bonus if a small A/B component is present
+
+    Weights are capped at max_sample_weight.
+    """
+
+    required = {
+        "image_id", "defect_type", "mask_rle", "height", "width"
+    }
+    missing = required - set(annotations_df.columns)
+
+    if missing:
+        raise ValueError(
+            f"Missing annotation columns: {sorted(missing)}"
+        )
+
+    train_ids = list(train_ids)
+    train_id_set = set(train_ids)
+
+    # Use a mapping so weights follow the exact order of train_ids.
+    weights_by_id = {
+        image_id: 1.0 for image_id in train_ids
+    }
+
+    train_annotations = annotations_df[
+        annotations_df["image_id"].isin(train_id_set)
+        & annotations_df["defect_type"].isin(
+            ["defect_a", "defect_b"]
+        )
+    ]
+
+    # Process each image/class annotation once.
+    for row in train_annotations.itertuples(index=False):
+        image_id = row.image_id
+        defect_type = row.defect_type
+        rle = row.mask_rle
+
+        if not isinstance(rle, str) or not rle.strip():
+            continue
+
+        # Presence bonus for the corresponding defect class.
+        if defect_type == "defect_a":
+            weights_by_id[image_id] += (
+                a_oversample_factor - 1.0
+            )
+        elif defect_type == "defect_b":
+            weights_by_id[image_id] += (
+                b_oversample_factor - 1.0
+            )
+
+        # Small-component bonus.
+        if has_small_rle_component(
+            rle,
+            height=row.height,
+            width=row.width,
+            max_area=small_component_max_area,
+        ):
+            weights_by_id[image_id] += small_ab_bonus
+
+    weights = np.asarray(
+        [weights_by_id[image_id] for image_id in train_ids],
+        dtype=np.float64,
+    )
+
+    weights = np.clip(weights, 1.0, max_sample_weight)
+
+    if not np.isfinite(weights).all() or (weights <= 0).any():
+        raise ValueError("Sampling weights must be finite and positive.")
+
+    return weights
