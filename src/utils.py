@@ -454,3 +454,34 @@ def probabilities_to_binary_predictions(logits, mode):
     return probs, preds
 
 
+def focal_loss_per_class(logits,targets,alpha=(0.75,0.75,0.5,0.5),gamma=2.0,min_norm=100.0):
+    targets=targets.float()
+    bce = F.binary_cross_entropy_with_logits(logits,targets,reduction="none")
+    p = torch.sigmoid(logits)
+    p_t = p * targets + (1 - p)*(1 - targets)
+
+    a = torch.as_tensor(alpha, device=logits.device, dtype=logits.dtype).view(1, -1, 1, 1)
+    a_t = a*targets + (1-a)*(1-targets)
+
+    focal = a_t * (1 - p_t) ** gamma * bce
+    n_pos = targets.sum(dim=(0,2,3)).clamp(min=min_norm)
+    return focal.sum(dim=(0,2,3)) / n_pos
+
+def tversky_loss_per_class (logits, targets, alpha=(0.3,0.3,0.5,0.5), beta=(0.7,0.7,0.5,0.5),gamma=1.0,smooth=1.0):
+    targets = targets.float()
+    p = torch.sigmoid(logits)
+    tp = (p*targets).sum(dim=(0,2,3))
+    fp = (p * (1 - targets)).sum(dim=(0,2,3))
+    fn = ((1 - p)*targets).sum(dim=(0,2,3))
+
+    a = torch.as_tensor(alpha,device=logits.device, dtype = logits.dtype)
+    b = torch.as_tensor(beta, device=logits.device, dtype=logits.dtype)
+    tversky = (tp + smooth) / (tp + a * fp + b * fn + smooth)
+    return (1.0 - tversky) ** gamma
+
+def focal_tversky_loss (logits, targets, class_weights=(2.0,2.0,1.0,1.0), focal_weight=0.5, tversky_weight=0.5):
+    w = torch.as_tensor(class_weights, device=logits.device, dtype=logits.dtype)
+    w = w / w.sum()
+    focal = focal_loss_per_class(logits, targets)
+    tversky = tversky_loss_per_class(logits, targets)
+    return (w * (focal_weight * focal + tversky_weight * tversky)).sum()
