@@ -1,0 +1,16 @@
+{
+  "defect_types": [
+    "defect_a",
+    "defect_b",
+    "defect_c",
+    "defect_d"
+  ],
+  "thresholds": [
+    0.2833333333333333,
+    0.5583333333333333,
+    0.3,
+    0.3
+  ],
+  "validation_score_at_05": 0.603335128636668,
+  "validation_score_tuned": 0.6049037422143013
+}

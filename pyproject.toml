@@ -11,6 +11,7 @@ dependencies = [
     "kagglehub>=1.0.2",
     "matplotlib>=3.11.2",
     "numpy>=2.5.3",
+    "opencv-python>=5.0.0.93",
     "pandas>=3.0.6",
     "pillow>=12.3.0",
     "pip>=26.2.1",
@@ -19,5 +20,6 @@ dependencies = [
     "segmentation-models-pytorch>=0.5.0",
     "torch>=2.14.1",
     "torchvision>=0.29.1",
+    "transformers>=5.20.2",
     "wandb>=0.30.0",
 ]

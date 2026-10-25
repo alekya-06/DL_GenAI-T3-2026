@@ -24,44 +24,21 @@ def rle_decode(rle, height: int, width: int) -> np.ndarray:
 
 
 
-def bce_dice_loss(
-    logits,
-    targets,
-    class_weights=(2.0, 2.0, 1.0, 1.0),
-    bce_weight=0.5,
-    dice_weight=0.5,
-    eps=1e-7,
-):
+def bce_dice_loss(logits,targets,class_weights=(2.0, 2.0, 1.0, 1.0),
+    bce_weight=0.5,dice_weight=0.5,eps=1e-7):
     
     targets = targets.float()
-
-    # Per-class BCE: (N, C, H, W) -> (C,)
     bce = F.binary_cross_entropy_with_logits(
         logits, targets, reduction="none"
     ).mean(dim=(0, 2, 3))
 
-    # Per-class soft Dice loss
     probs = torch.sigmoid(logits)
-
     intersection = (probs * targets).sum(dim=(0, 2, 3))
     denominator = (probs.sum(dim=(0, 2, 3)) + targets.sum(dim=(0, 2, 3)))
-
     dice_loss = 1 - ((2 * intersection + eps) / (denominator + eps))
-
-    weights = torch.as_tensor(
-        class_weights,
-        device=logits.device,
-        dtype=logits.dtype,
-    )
-
+    weights = torch.as_tensor(class_weights,device=logits.device,dtype=logits.dtype)
     weights = weights / weights.sum()
-
-    total_loss = (
-        weights * (
-            bce_weight * bce
-            + dice_weight * dice_loss
-        )
-    ).sum()
+    total_loss = (weights * (bce_weight * bce+ dice_weight * dice_loss)).sum()
 
     return total_loss
 
@@ -431,73 +408,49 @@ def run_class_thresholds(
 
     return thresholds, best_score
 
-def masks_to_class_ids(masks):
-    """
-    Convert masks (N, 4, H, W) to class IDs (N, H, W).
-    Background = 0, A = 1, B = 2, C = 3, D = 4.
-    """
-    masks = masks >= 0.5
-
-    if masks.shape[1] != 4:
-        raise ValueError("Expected four defect mask channels.")
-
-    overlap_count = masks.sum(dim=1)
-
-    if torch.any(overlap_count > 1):
+def masks_to_class_ids(masks, overlap_tolerance=0):
+    """Convert (N,4,H,W) binary masks to (N,H,W) labels 0..4."""
+    binary = masks >= 0.5
+    overlap_count = binary.sum(dim=1)
+    if torch.any(overlap_count > 1 + overlap_tolerance):
         raise ValueError(
-            "Overlapping defect masks found; expected mutually exclusive classes."
+            "Overlapping defect masks found, but softmax requires mutually exclusive labels. "
+            "Use MODEL_MODE='sigmoid' if overlaps are valid for your data."
         )
-
     class_ids = torch.zeros(
-        masks.shape[0],
-        masks.shape[2],
-        masks.shape[3],
-        dtype=torch.long,
-        device=masks.device,
+        masks.shape[0], masks.shape[2], masks.shape[3],
+        dtype=torch.long, device=masks.device,
     )
-
-    for channel in range(4):
-        class_ids[masks[:, channel]] = channel + 1
-
+    for class_id in range(4):
+        class_ids[binary[:, class_id]] = class_id + 1
     return class_ids
 
 
+def multiclass_ce_dice_loss(logits, class_targets, dice_weight=0.5, eps=1e-7):
+    """Five-class cross-entropy plus foreground soft Dice loss."""
+    class_targets = class_targets.long()
+    ce = F.cross_entropy(logits, class_targets)
+    probs = torch.softmax(logits, dim=1)[:, 1:, :, :]
+    one_hot = F.one_hot(class_targets, num_classes=5).permute(0, 3, 1, 2)[:, 1:, :, :].float()
+    intersection = (probs * one_hot).sum(dim=(0, 2, 3))
+    denominator = probs.sum(dim=(0, 2, 3)) + one_hot.sum(dim=(0, 2, 3))
+    dice_per_class = (2.0 * intersection + eps) / (denominator + eps)
+    foreground_dice_loss = 1.0 - dice_per_class.mean()
+    return (1.0 - dice_weight) * ce + dice_weight * foreground_dice_loss
 
-def multiclass_ce_dice_loss(
-    logits,
-    targets,
-    dice_weight=0.5,
-    eps=1e-7,
-):
-    """
-    logits: (N, 5, H, W)
-    targets: (N, H, W), integer IDs 0..4
-    """
-    targets = targets.long()
 
-    ce = F.cross_entropy(logits, targets)
-
-    probs = torch.softmax(logits, dim=1)
-    one_hot = F.one_hot(
-        targets, num_classes=logits.shape[1]
-    ).permute(0, 3, 1, 2).float()
-
-    # Calculate Dice for foreground classes A, B, C, D.
-    probs_fg = probs[:, 1:]
-    targets_fg = one_hot[:, 1:]
-
-    intersection = (probs_fg * targets_fg).sum(dim=(0, 2, 3))
-    denominator = (
-        probs_fg.sum(dim=(0, 2, 3))
-        + targets_fg.sum(dim=(0, 2, 3))
-    )
-
-    dice_per_class = (
-        2 * intersection + eps
-    ) / (denominator + eps)
-
-    dice_loss = 1 - dice_per_class.mean()
-
-    return (1 - dice_weight) * ce + dice_weight * dice_loss
+def probabilities_to_binary_predictions(logits, mode):
+    """Return (probabilities, binary predictions), each with 4 defect channels."""
+    if mode == "sigmoid":
+        probs = torch.sigmoid(logits)
+        preds = probs >= 0.5
+    elif mode == "softmax":
+        all_probs = torch.softmax(logits, dim=1)
+        probs = all_probs[:, 1:5]
+        class_ids = torch.argmax(all_probs, dim=1)
+        preds = torch.stack([class_ids == i for i in range(1, 5)], dim=1)
+    else:
+        raise ValueError(f"Unknown mode: {mode}")
+    return probs, preds
 
 

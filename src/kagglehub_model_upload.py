@@ -2,12 +2,12 @@ import os
 import kagglehub
 
 # Point directly to the checkpoints folder containing best_unet.pth
-model_dir = "src/notebooks/checkpoints"
+model_dir = "notebooks/checkpoints_segformer"
 
 print(f"Uploading files from: {os.path.abspath(model_dir)}")
 print(f"Files inside: {os.listdir(model_dir)}")
 
-handle = "alekyaduvvuri/unet/pytorch/2.0"
+handle = "alekyaduvvuri/segformer_softmax/pytorch/1.0"
 
 kagglehub.model_upload(
     handle=handle,
