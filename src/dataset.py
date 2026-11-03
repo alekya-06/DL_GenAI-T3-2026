@@ -90,10 +90,10 @@ def make_loaders(
     val_transform,
     batch_size=8,
     oversample_a_b=False,
-    a_oversample_factor=2.0,
-    b_oversample_factor=3.0,
-    area_aware_sampling=True,
-    small_component_max_area=100,
+    a_oversample_factor=2.0, # is 2.0
+    b_oversample_factor=3.0, # is 3.0
+    area_aware_sampling=False, # is true
+    small_component_max_area=100, 
     small_ab_bonus=2.0,
     max_sample_weight=5.0,
     num_workers=0,
