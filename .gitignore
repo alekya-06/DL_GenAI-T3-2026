@@ -13,3 +13,4 @@ __pycache__/
 .venv/
 notebooks/wandb/
 wandb/latest-run/*
+milestones/wandb/*.DS_Store
