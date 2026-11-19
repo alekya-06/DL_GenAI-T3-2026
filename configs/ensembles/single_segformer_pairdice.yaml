@@ -1,0 +1,9 @@
+# Single model: best SegFormer, argmax decision (exactly how it was validated: 0.7540).
+inherit: _kaggle_paths.yaml
+decision: argmax
+
+members:
+  - name: segformer_b2_x2_pairdice
+    config: configs/segformer_b2_x2_pairdice.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/segformer-softmax-mit-b2-x2-pairdice/pytorch/cos20/1/best_segformer_softmax_mit-b2_kaggle_cos20_x2_pairdice.pth
+    tta_hflip: false

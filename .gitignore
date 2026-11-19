@@ -1,17 +1,28 @@
-.env
-wandb/
-data/*
+# data (download from Kaggle; never commit)
+data/raw/
+data/processed/
+
+# model weights and run outputs
 checkpoints/
-checkpoint_*/
-checkpoints_*/
 *.pth
 *.pt
-*.csv
+*.ckpt
+*.safetensors
+*.zip
+
+# experiment tracking (local run caches; the runs live on wandb.ai)
+wandb/
+**/wandb/
+
+# submissions and scratch
+submission*.csv
+/tmp/
+
+# python / tooling
 __pycache__/
-.ipynb_checkpoints/
-.env
+*.py[cod]
 .venv/
-notebooks/wandb/
-wandb/latest-run/*
-milestones/wandb/*.DS_Store
-notebooks/best_unet_thresholds.json
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+.env

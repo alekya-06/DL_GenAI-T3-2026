@@ -1,0 +1,24 @@
+# Best leaderboard submission (notebooks/kaggle/best_score_inference.ipynb).
+#   softmax group = mean(SegFormer b2 x2.5, SegFormer b2 x2 pairdice), both with hflip TTA
+#   sigmoid group = mean(U-Net R34 v8, U-Net R34 older run), no TTA
+#   p = 0.7 * softmax defect probs + 0.3 * sigmoid probs, threshold 0.5 per class
+inherit: _kaggle_paths.yaml
+blend: {softmax: 0.7, sigmoid: 0.3}
+
+members:
+  - name: segformer_b2_x2p5
+    config: configs/segformer_b2_x2p5.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/segformer_softmax_2.5x/pytorch/2.0/2/best_segformer_softmax_mit-b2_kaggle_cos16_x2p5
+    tta_hflip: true
+  - name: segformer_b2_x2_pairdice
+    config: configs/segformer_b2_x2_pairdice.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/segformer-softmax-mit-b2-x2-pairdice/pytorch/cos20/1/best_segformer_softmax_mit-b2_kaggle_cos20_x2_pairdice.pth
+    tta_hflip: true
+  - name: unet_r34_v8
+    config: configs/unet_r34.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/unet/pytorch/9.0/1/unet_r34_original_v8_best.pth
+    tta_hflip: false
+  - name: unet_r34_old
+    config: configs/unet_r34.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/unet/pytorch/2.0/1/best_unet.pth
+    tta_hflip: false

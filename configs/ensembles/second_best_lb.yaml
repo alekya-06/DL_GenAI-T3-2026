@@ -1,0 +1,21 @@
+# Second-best submission: identical to best_lb.yaml except the 2x CE+Dice SegFormer
+# replaces the pairdice one. The difference between the two LB scores isolates the pairdice loss.
+inherit: best_lb.yaml
+
+members:
+  - name: segformer_b2_x2p5
+    config: configs/segformer_b2_x2p5.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/segformer_softmax_2.5x/pytorch/2.0/2/best_segformer_softmax_mit-b2_kaggle_cos16_x2p5
+    tta_hflip: true
+  - name: segformer_b2_x2
+    config: configs/segformer_b2_x2.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/segformer-softmax-mit-b2-x2/pytorch/cos20/2/best_segformer_softmax_mit-b2_kaggle_cos20_x2.pth
+    tta_hflip: true
+  - name: unet_r34_v8
+    config: configs/unet_r34.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/unet/pytorch/9.0/1/unet_r34_original_v8_best.pth
+    tta_hflip: false
+  - name: unet_r34_old
+    config: configs/unet_r34.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/unet/pytorch/2.0/1/best_unet.pth
+    tta_hflip: false

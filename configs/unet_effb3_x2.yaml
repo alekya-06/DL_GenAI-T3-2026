@@ -1,0 +1,18 @@
+# U-Net with an ImageNet EfficientNet-b3 encoder, softmax head, input upscaled 2x.
+# Reproduces notebooks/experiments/unet_efficientnet.ipynb (W&B run 9r1hl6w1, best val 0.7174).
+inherit: base.yaml
+run_name: unet_effb3_x2
+
+model:
+  name: smp
+  arch: Unet
+  encoder: efficientnet-b3
+  encoder_weights: imagenet
+  mode: softmax
+  input_scale: 2.0
+
+loss:
+  name: ce_dice
+
+wandb:
+  tags: [unet, efficientnet-b3, pretrained, softmax, x2]

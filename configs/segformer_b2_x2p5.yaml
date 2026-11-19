@@ -1,0 +1,16 @@
+# SegFormer mit-b2, softmax, input upscaled 2.5x (Kaggle run kaggle_cos16_x2p5, best val 0.7431).
+# Batch size 4 to fit 320x2000 inputs in 16 GB.
+inherit: segformer_b2.yaml
+run_name: segformer_b2_x2p5
+
+model:
+  input_scale: 2.5
+
+data:
+  batch_size: 4
+
+optim:
+  epochs: 16
+
+wandb:
+  tags: [segformer, mit-b2, pretrained, softmax, x2.5]

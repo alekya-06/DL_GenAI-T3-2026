@@ -1,0 +1,50 @@
+# Shared defaults. Every run config starts with `inherit: base.yaml` and overrides what differs.
+# On Kaggle override paths from the command line, e.g.
+#   --set paths.data_dir=/kaggle/input/competitions/industrial-surface-defect-detection/public \
+#         paths.output_dir=/kaggle/working/checkpoints paths.split_dir=null
+seed: 42
+
+paths:
+  data_dir: data/raw/public          # contains train.csv, train/, test/, sample_submission.csv
+  split_dir: data/splits             # written by scripts/make_splits.py (recomputed identically if missing)
+  output_dir: checkpoints
+
+data:
+  val_size: 0.20
+  batch_size: 8
+  num_workers: 2
+  drop_last: false
+  augment:
+    hflip_p: 0.5
+    vflip_p: 0.0
+    brightness: [0.90, 1.10]
+    contrast: [0.90, 1.10]
+  sampler:                           # handles rare A/B defects; see defect_seg/data/sampling.py
+    name: area_aware                 # area_aware | ab_presence | none
+    a_oversample_factor: 1.5
+    b_oversample_factor: 1.5
+    small_ab_bonus: 2.0
+    small_component_max_area: 100
+    max_sample_weight: 5.0
+
+optim:
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  epochs: 20
+  scheduler: cosine                  # cosine (per epoch) | onecycle | warmup_cosine | none
+  eta_min: 1.0e-6
+  amp: true                          # mixed precision, CUDA only
+  grad_clip: null
+  ema_decay: null                    # e.g. 0.999 to evaluate/save an EMA of the weights
+
+train:
+  select_on: competition_score       # or val_loss
+  save_last_n: 0
+  early_stopping_patience: null
+
+wandb:
+  enabled: true
+  entity: 24f2000039-dlgenai-project
+  project: 24f2000039-t32026
+  secret_name: WANDB_API             # Kaggle secret label that worked (WANDB_API_KEY is also tried)
+  tags: []

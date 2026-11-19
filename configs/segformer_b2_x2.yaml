@@ -1,0 +1,10 @@
+# SegFormer mit-b2, softmax, input upscaled 2x (Kaggle run kaggle_cos20_x2, best val 0.7410).
+# NOTE: inferred from the x2.5 and pairdice notebooks; the original x2 notebook was not in the repo.
+inherit: segformer_b2.yaml
+run_name: segformer_b2_x2
+
+model:
+  input_scale: 2.0
+
+wandb:
+  tags: [segformer, mit-b2, pretrained, softmax, x2]

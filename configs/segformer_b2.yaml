@@ -1,0 +1,16 @@
+# SegFormer mit-b2, softmax head, native 128x800 input.
+# Reproduces notebooks/experiments/segformer_train.ipynb (run tag cos20, best val 0.7199).
+inherit: base.yaml
+run_name: segformer_b2_x1
+
+model:
+  name: segformer
+  pretrained_name: nvidia/mit-b2
+  mode: softmax
+  input_scale: 1.0
+
+loss:
+  name: ce_dice
+
+wandb:
+  tags: [segformer, mit-b2, pretrained, softmax, x1]

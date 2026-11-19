@@ -16,6 +16,7 @@ dependencies = [
     "pandas>=3.0.6",
     "pillow>=12.3.0",
     "pip>=26.2.1",
+    "pyyaml>=6.0.3",
     "scikit-learn>=1.9.1",
     "seaborn>=0.13.2",
     "segmentation-models-pytorch>=0.5.0",
@@ -23,4 +24,9 @@ dependencies = [
     "torchvision>=0.29.1",
     "transformers>=5.20.2",
     "wandb>=0.30.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
 ]

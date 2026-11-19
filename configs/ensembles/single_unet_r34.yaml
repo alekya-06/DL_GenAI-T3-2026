@@ -1,0 +1,8 @@
+# Single model: U-Net R34 v8, sigmoid, threshold 0.5 (notebooks/kaggle/inference_notebook.ipynb used the older run).
+inherit: _kaggle_paths.yaml
+
+members:
+  - name: unet_r34_v8
+    config: configs/unet_r34.yaml
+    checkpoint: /kaggle/input/models/alekyaduvvuri/unet/pytorch/9.0/1/unet_r34_original_v8_best.pth
+    tta_hflip: false

@@ -1,0 +1,11 @@
+# Shared inference settings for Kaggle. Ensemble configs inherit this.
+data_dir: /kaggle/input/competitions/industrial-surface-defect-detection/public
+split_dir: null            # validation split is recomputed (same seed) when scoring with --split val
+output: /kaggle/working/submission.csv
+batch_size: 8
+num_workers: 2
+empty_token: " "           # empty masks written as a single space (non-null in the CSV)
+decision: threshold        # threshold | argmax (argmax: softmax members only)
+thresholds: [0.5, 0.5, 0.5, 0.5]
+min_area: 0                # drop predicted components smaller than this (0 = off)
+exclusive: false           # true = at most one defect class per pixel

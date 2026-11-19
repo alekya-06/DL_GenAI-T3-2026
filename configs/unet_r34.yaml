@@ -1,0 +1,29 @@
+# Pretrained model: U-Net with an ImageNet ResNet-34 encoder, sigmoid head (4 independent channels).
+# Reproduces notebooks/experiments/unet_train.ipynb, run unet_r34_original_v8.
+inherit: base.yaml
+run_name: unet_r34_v8
+
+model:
+  name: smp
+  arch: Unet
+  encoder: resnet34
+  encoder_weights: imagenet
+  mode: sigmoid
+  input_scale: 1.0
+
+loss:
+  name: bce_dice_image               # BCE + per-(image, class) soft Dice
+  bce_weight: 0.5
+  dice_weight: 0.5
+  smooth: 1.0e-6
+
+data:
+  drop_last: true
+  sampler: {name: none}
+
+optim:
+  epochs: 25
+  scheduler: none
+
+wandb:
+  tags: [unet, resnet34, pretrained, sigmoid]

@@ -1,0 +1,13 @@
+# Best single model: SegFormer mit-b2, softmax, 2x input, CE + per-pair foreground Dice.
+# Kaggle run kaggle_cos20_x2_pairdice, best val 0.7540 at epoch 17.
+inherit: segformer_b2_x2.yaml
+run_name: segformer_b2_x2_pairdice
+
+loss:
+  name: ce_pairdice
+
+train:
+  save_last_n: 5                     # keep epochs 16-20 for averaging / ensembling
+
+wandb:
+  tags: [segformer, mit-b2, pretrained, softmax, x2, pairdice]
