@@ -1,0 +1,37 @@
+{
+  "os":  "macOS-26.7.1-arm64-arm-64bit",
+  "python":  "CPython 3.12.15",
+  "startedAt":  "2026-10-22T11:43:54.234052Z",
+  "program":  "/Users/rkduvvur/personal/DL_GenAI-T3-2026/notebooks/pretrained_model.ipynb",
+  "codePath":  "/Users/rkduvvur/personal/DL_GenAI-T3-2026/notebooks/pretrained_model.ipynb",
+  "codePathLocal":  "pretrained_model.ipynb",
+  "git":  {
+    "remote":  "https://github.com/alekya-06/DL_GenAI-T3-2026",
+    "commit":  "1e4c1d72d89d0a2789998ed78304ef2a9d9ade55"
+  },
+  "email":  "24f2000039@ds.study.iitm.ac.in",
+  "root":  "/Users/rkduvvur/personal/DL_GenAI-T3-2026/notebooks",
+  "host":  "Ds-MacBook-Pro.local",
+  "executable":  "/Users/rkduvvur/personal/DL_GenAI-T3-2026/.venv/bin/python",
+  "cpu_count":  12,
+  "cpu_count_logical":  12,
+  "disk":  {
+    "/":  {
+      "total":  "494384795648",
+      "used":  "116302782464"
+    }
+  },
+  "memory":  {
+    "total":  "51539607552"
+  },
+  "apple":  {
+    "name":  "Apple M4 Pro",
+    "ecpuCores":  4,
+    "pcpuCores":  8,
+    "gpuCores":  16,
+    "memoryGb":  48,
+    "ramTotalBytes":  "51539607552",
+    "macModel":  "Mac16,8"
+  },
+  "writerId":  "cktaldpcgpcv05udn7p6ekpijrtqp4l3"
+}
