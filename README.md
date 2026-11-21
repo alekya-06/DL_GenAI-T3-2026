@@ -14,84 +14,61 @@ score = 0.70 · ForegroundDice + 0.20 · FalsePositiveScore + 0.10 · EmptyAccur
 
 ## Repository layout
 
+Training and inference live in the notebooks (they run on Kaggle GPUs). Shared code that the
+notebooks import lives in `src/defect_seg/`.
+
 ```
-configs/                    one YAML per training run (inherit from base.yaml)
-  base.yaml                 shared defaults: paths, augmentation, sampler, optimiser, W&B
-  unet_r34.yaml             U-Net + ImageNet ResNet-34, sigmoid
-  unet_effb3_x2.yaml        U-Net + ImageNet EfficientNet-b3, softmax, 2x input
-  segformer_b2*.yaml        SegFormer mit-b2 variants (1x, 2x, 2.5x, 2x + per-pair Dice)
-  ensembles/                inference configs: which checkpoints, blend weights, thresholds
-src/defect_seg/             the library (imported by scripts and notebooks)
-  data/                     rle.py · dataset.py · split.py · sampling.py
-  models/                   smp_models.py (U-Net/FPN/...) · segformer.py · build_model / load_checkpoint
-  losses.py                 BCE+Dice variants, focal-Tversky, competition surrogate, CE+Dice, CE+pair-Dice
-  metrics.py                competition score + per-class Dice / precision / recall / F1 / IoU
-  engine.py                 train_one_epoch, evaluate, schedulers, EMA
-  postprocess.py            threshold tuning, small-component removal, blending
-  inference.py              ensemble loading and probability blending
-  tracking.py               W&B init (Kaggle secret lookup)
-  utils.py                  seeding, device, YAML config loading
-scripts/                    entry points (one job each)
-  make_splits.py            preprocessing: fixed stratified split + per-image summary
-  train.py                  train one config
-  predict.py                submission.csv, or score the same pipeline on validation (--split val)
-  tune_postprocess.py       tune per-class thresholds and the softmax/sigmoid blend on validation
-  upload_kaggle_model.py    push a run folder to Kaggle Models
-notebooks/                  original experiment notebooks (see notebooks/README.md)
-  exploration/ milestones/ experiments/ kaggle/
-reports/                    report, figures, run histories, tuning results
+notebooks/
+  exploration/              01_eda.ipynb: dataset analysis (class balance, empty images, mask areas)
+  from_scratch/             U-Net written from scratch (no pretrained weights): training + inference
+  pretrained_models/        pretrained U-Net (ResNet-34, EfficientNet-B3) and SegFormer (mit-b0/b2):
+                            training and submission notebooks
+  ensemble/                 blending the SegFormer and U-Net probabilities, flip TTA, submission
+src/defect_seg/             shared helpers
+  data.py                   fixed stratified split, area-aware sampler weights, dataset + augmentation
+  losses.py                 CE + Dice, CE + per-pair Dice, BCE + Dice
+  utils.py                  seeding, RLE encode/decode, Dice/IoU, competition score, TTA, small-component filter
 tests/                      fast CPU tests (python -m pytest tests -q)
-data/                       not committed: data/raw/public/{train.csv, train/, test/, sample_submission.csv}
-checkpoints/                not committed: one folder per run
+data/                       not committed: Kaggle competition files (train.csv, train/, test/)
+checkpoints/                not committed: saved model weights
 ```
 
 ## Setup
 
 ```bash
 uv sync                     # or: pip install -r requirements.txt
-kaggle competitions download -c industrial-surface-defect-detection -p data/raw && unzip ...  # -> data/raw/public
-python scripts/make_splits.py --data-dir data/raw/public --out data/splits
-python -m pytest tests -q
+python -m pytest tests -q   # sanity-check the shared code
 ```
 
-## Train
+Download the competition data from Kaggle into `data/`. On Kaggle the data is already mounted
+under `/kaggle/input/`. For W&B logging on Kaggle, add a secret named `WANDB_API`.
 
-```bash
-python scripts/train.py --config configs/segformer_b2_x2_pairdice.yaml
-# any value can be overridden:
-python scripts/train.py --config configs/unet_r34.yaml --set optim.epochs=5 data.batch_size=4
-```
+## How to run
 
-Each run writes `checkpoints/<run_name>/` (config.yaml, best.pth, last.pth, history.csv,
-final_metrics.json) and logs every epoch to W&B.
+1. **EDA:** `notebooks/exploration/01_eda.ipynb`
+2. **Model 1, from scratch:** train with the notebook in `notebooks/from_scratch/`, then run its
+   inference notebook with the saved checkpoint.
+3. **Model 2, pretrained:** train a U-Net or SegFormer from `notebooks/pretrained_models/`.
+4. **Model 3, ensemble:** `notebooks/ensemble/` loads the trained checkpoints, blends their
+   probabilities and writes `submission.csv`.
 
-**On Kaggle** (GPU notebook, internet on, secret `WANDB_API` set), with this repo attached as a dataset or cloned:
-
-```bash
-python scripts/train.py --config configs/segformer_b2_x2_pairdice.yaml --set \
-  paths.data_dir=/kaggle/input/competitions/industrial-surface-defect-detection/public \
-  paths.output_dir=/kaggle/working/checkpoints paths.split_dir=null
-```
-
-## Inference
-
-```bash
-python scripts/predict.py --config configs/ensembles/best_lb.yaml              # -> submission.csv
-python scripts/predict.py --config configs/ensembles/best_lb.yaml --split val  # same pipeline, val score
-python scripts/tune_postprocess.py --config configs/ensembles/best_lb.yaml --blend-grid 0.5 0.6 0.7 0.8 0.9 1.0
-```
+All runs use the same validation split (stratified on each image's defect combination, 80/20,
+seed 42), so scores are comparable. Every training run logs to the W&B project above.
 
 ## Models and results (validation split, 2,279 images)
 
 | Model | Head | Input | Loss | Best val score |
 |---|---|---|---|---|
+| U-Net from scratch (no pretraining) | softmax | 1× | CE + per-pair Dice | see W&B |
 | U-Net + ResNet-34 (ImageNet) | sigmoid | 1× | BCE + Dice | see W&B |
-| U-Net + EfficientNet-b3 (ImageNet) | softmax | 2× | CE + Dice | 0.7174 |
+| U-Net + EfficientNet-B3 (ImageNet) | softmax | 2× | CE + Dice | 0.7174 |
 | SegFormer mit-b2 | softmax | 1× | CE + Dice | 0.7199 |
 | SegFormer mit-b2 | softmax | 2× | CE + Dice | 0.7410 |
 | SegFormer mit-b2 | softmax | 2.5× | CE + Dice | 0.7431 |
-| SegFormer mit-b2 | softmax | 2× | CE + per-pair Dice | **0.7540** |
-| Ensemble (2 SegFormers + 2 U-Nets, 0.7/0.3 blend, flip TTA) | — | — | — | best public LB |
+| SegFormer mit-b2 | softmax | 2× | CE + per-pair Dice | 0.7540 |
+| SegFormer mit-b2 + stronger augmentation | softmax | 2× | CE + per-pair Dice | **0.7608** |
+| Ensemble (SegFormers + U-Net, 0.7/0.3 blend, flip TTA) | none | none | none | best public LB |
 
-The validation split is stratified on the defect-combination of each image (80/20, seed 42) and is
-identical across every run.
+Key findings: per-pair Dice beats batch Dice for this metric, larger input helps the 1/4-resolution
+SegFormer output, and the ensemble blends softmax SegFormer probabilities (background channel
+dropped) with sigmoid U-Net probabilities.
