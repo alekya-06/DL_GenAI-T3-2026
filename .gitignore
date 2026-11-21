@@ -26,3 +26,13 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 .env
+.DS_Store
+wandb/
+checkpoints/
+*.pth
+*.pt
+data/
+.env
+__pycache__/
+.ipynb_checkpoints/
+.venv/

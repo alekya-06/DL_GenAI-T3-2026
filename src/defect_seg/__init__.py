@@ -1,6 +1,6 @@
-"""Industrial surface defect segmentation (DL & GenAI project, T3-2026)."""
+"""Shared code for the industrial surface defect segmentation project.
 
-DEFECT_TYPES = ["defect_a", "defect_b", "defect_c", "defect_d"]
-IMAGE_HEIGHT, IMAGE_WIDTH = 128, 800
-IMAGENET_MEAN = (0.485, 0.456, 0.406)
-IMAGENET_STD = (0.229, 0.224, 0.225)
+data.py    dataset loader: split, RLE masks, augmentation, area-aware sampling weights
+losses.py  segmentation losses (CE + Dice variants, BCE + Dice)
+utils.py   RLE encode/decode, metrics, TTA, post-processing, seeding
+"""
