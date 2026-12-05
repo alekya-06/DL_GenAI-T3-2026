@@ -19,3 +19,9 @@ matplotlib>=3.8
 seaborn>=0.13
 scipy>=1.12
 pytest>=8
+streamlit
+torch
+transformers
+opencv-python-headless
+numpy
+pillow

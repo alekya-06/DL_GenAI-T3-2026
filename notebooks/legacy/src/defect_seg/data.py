@@ -27,8 +27,6 @@ def image_transform():
 
 
 def make_split(train_csv, seed=42, test_size=0.20):
-    """Stratified train/validation split of IMAGE ids by which defect types they contain.
-    seed 42 gives the 9114 / 2279 split used by every run."""
     presence = (train_csv.assign(has=train_csv["mask_rle"].notna())
                 .pivot(index="image_id", columns="defect_type", values="has")
                 .reindex(columns=DEFECT_TYPES).fillna(False).astype(int))
@@ -40,7 +38,6 @@ def make_split(train_csv, seed=42, test_size=0.20):
 
 
 def has_small_component(rle, height, width, max_area=100):
-    """True if the mask has a connected component of at most max_area pixels."""
     if not isinstance(rle, str) or not rle.strip():
         return False
     mask = rle_decode(rle, int(height), int(width))
@@ -52,7 +49,7 @@ def has_small_component(rle, height, width, max_area=100):
 
 def build_area_aware_weights(train_ids, annotations, a_factor=1.5, b_factor=1.5,
                              small_bonus=2.0, small_area=100, max_weight=5.0):
-    """Sampling weight per image: 1, +0.5 per defect A or B present, +2 per small A/B component, capped at 5."""
+    #Sampling weight per image: 1, +0.5 per defect A or B present, +2 per small A/B component, capped at 5
     train_ids = list(train_ids)
     weights = {i: 1.0 for i in train_ids}
     rows = annotations[annotations["image_id"].isin(set(train_ids)) & annotations["defect_type"].isin(["defect_a", "defect_b"])]
@@ -66,7 +63,6 @@ def build_area_aware_weights(train_ids, annotations, a_factor=1.5, b_factor=1.5,
 
 
 def masks_to_class_ids(masks):
-    """(N, 4, H, W) binary masks -> (N, H, W) labels 0..4 (0 = background). Fails if two masks overlap."""
     binary = masks >= 0.5
     if torch.any(binary.sum(dim=1) > 1):
         raise ValueError("Overlapping defect masks: softmax needs mutually exclusive labels.")
@@ -77,7 +73,6 @@ def masks_to_class_ids(masks):
 
 
 def random_affine(image_np, mask_np):
-    """Random scale + shift applied identically to the image (linear) and the masks (nearest neighbour)."""
     h, w = image_np.shape[:2]
     s = random.uniform(*SCALE_RANGE)
     tx, ty = random.uniform(-SHIFT_FRAC, SHIFT_FRAC) * w, random.uniform(-SHIFT_FRAC, SHIFT_FRAC) * h
@@ -89,8 +84,6 @@ def random_affine(image_np, mask_np):
 
 
 class SurfaceDefectDataset(Dataset):
-    """One item = (image (3, H, W) float, masks (4, H, W) float), one mask channel per defect type.
-    augment=True: flip, brightness, contrast. strong=True adds scale/shift, noise, blur and gamma."""
 
     def __init__(self, image_ids, annotations, image_dir, transform=None, augment=False, strong=False):
         self.image_ids = list(image_ids)
@@ -114,12 +107,12 @@ class SurfaceDefectDataset(Dataset):
 
         if self.augment:
             img = np.array(image)
-            if random.random() < HFLIP_PROB:                      # geometry: image AND mask
+            if random.random() < HFLIP_PROB:                      
                 img, mask = np.ascontiguousarray(img[:, ::-1]), np.ascontiguousarray(mask[:, :, ::-1])
             if self.strong:
                 if random.random() < AFFINE_PROB:
                     img, mask = random_affine(img, mask)
-                if random.random() < NOISE_PROB:                  # pixel values: image only
+                if random.random() < NOISE_PROB:                 
                     img = np.clip(img.astype(np.float32) + np.random.normal(0, NOISE_STD, img.shape), 0, 255).astype(np.uint8)
                 if random.random() < BLUR_PROB:
                     img = cv2.GaussianBlur(img, (3, 3), 0.8)

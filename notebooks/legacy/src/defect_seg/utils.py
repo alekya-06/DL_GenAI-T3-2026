@@ -68,7 +68,6 @@ def softmax_tta(model, x, flip=True):
 
 
 def filter_small_components(mask, min_area=10):
-    """Remove connected components (8-connectivity) smaller than min_area pixels."""
     mask = np.asarray(mask).astype(bool)
     labels, n = ndimage.label(mask, structure=np.ones((3, 3)))
     if n == 0:
