@@ -1,16 +1,25 @@
-# Surface-defect dashboard.  Run:  streamlit run app.py
+# Surface-defect dashboard.  Run locally:  streamlit run app/app.py
 import io
+import os
 from pathlib import Path
-import cv2, numpy as np, streamlit as st, torch, torch.nn as nn, torch.nn.functional as F
-from PIL import Image
-from transformers import SegformerForSemanticSegmentation
 
-CHECKPOINTS = [                      # the two final SegFormer-b2 models; probabilities are averaged
-    "weights/best_segformer_softmax_mit-b2_kaggle_cos20_x2_pairdice.pth",
-    "weights/best_segformer_softmax_mit-b2_kaggle_cos20_x2_pairdice_stronger_aug.pth",
+import cv2
+import numpy as np
+import streamlit as st
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from huggingface_hub import hf_hub_download
+from PIL import Image
+from transformers import SegformerConfig, SegformerForSemanticSegmentation
+
+HF_REPO = "alya06/defect-segformer-b2"      # public model repo holding the two final checkpoints
+CKPT_NAMES = [                              # the two final SegFormer-b2 models; probabilities are averaged
+    "best_segformer_softmax_mit-b2_kaggle_cos20_x2_pairdice.pth",
+    "best_segformer_softmax_mit-b2_kaggle_cos20_x2_pairdice_stronger_aug.pth",
 ]
-INPUT_SCALE = 2.0                    # the models were trained at 2x input
-MIN_AREA = 50                        # pair-level filter: a defect with fewer pixels is ignored
+INPUT_SCALE = 2.0                           # the models were trained at 2x input
+MIN_AREA = 50                               # pair-level filter: a defect with fewer pixels is ignored
 H, W = 128, 800
 NAMES = ["background", "defect_a", "defect_b", "defect_c", "defect_d"]
 COLORS = {1: (230, 60, 60), 2: (60, 200, 80), 3: (60, 120, 240), 4: (240, 190, 40)}   # RGB per defect
@@ -19,13 +28,25 @@ STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
+@st.cache_resource(show_spinner="Downloading model weights (first run only)...")
+def get_checkpoint_paths():
+    """Use ./weights/ if the file is there (local run), otherwise download from the Hugging Face Hub."""
+    paths = []
+    for name in CKPT_NAMES:
+        local = os.path.join("weights", name)
+        paths.append(local if os.path.exists(local) else hf_hub_download(HF_REPO, name))
+    return paths
+
+
 class SegFormerSoftmax(nn.Module):
     def __init__(self, input_scale=2.0):
         super().__init__()
         self.input_scale = input_scale
-        self.model = SegformerForSemanticSegmentation.from_pretrained(
-            "nvidia/mit-b2", num_labels=5, ignore_mismatched_sizes=True,
+        # Only the small config file is fetched; the weights come from our own checkpoint.
+        cfg = SegformerConfig.from_pretrained(
+            "nvidia/mit-b2", num_labels=5,
             id2label=dict(enumerate(NAMES)), label2id={n: i for i, n in enumerate(NAMES)})
+        self.model = SegformerForSemanticSegmentation(cfg)
 
     def forward(self, x):
         out = x.shape[-2:]
@@ -33,10 +54,10 @@ class SegFormerSoftmax(nn.Module):
         return F.interpolate(self.model(pixel_values=x).logits, size=out, mode="bilinear", align_corners=False)
 
 
-@st.cache_resource
+@st.cache_resource(show_spinner="Loading models...")
 def load_models():
     models = []
-    for p in CHECKPOINTS:
+    for p in get_checkpoint_paths():
         m = SegFormerSoftmax(INPUT_SCALE)
         ck = torch.load(p, map_location="cpu", weights_only=False)
         m.load_state_dict(ck["model_state_dict"] if isinstance(ck, dict) and "model_state_dict" in ck else ck)
@@ -74,11 +95,12 @@ def draw(img_rgb, ids, fill=0.25):
 
 st.set_page_config(page_title="Surface defect detector", layout="wide")
 st.title("Steel-strip surface defect detector")
-missing = [p for p in CHECKPOINTS if not Path(p).exists()]
-if missing:
-    st.error(f"Checkpoint(s) not found: {missing}. Download them from Kaggle Models into ./weights/")
+
+try:
+    models = load_models()
+except Exception as e:                                  # download or checkpoint problem
+    st.error(f"Could not load the models: {e}")
     st.stop()
-models = load_models()
 st.caption(f"{len(models)} SegFormer-b2 model(s) on {device}; flip averaging on; defects under {MIN_AREA} px ignored.")
 
 up = st.file_uploader("Upload a strip image (800 x 128)", type=["jpg", "jpeg", "png"])
