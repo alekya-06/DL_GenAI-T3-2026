@@ -22,7 +22,6 @@ pytest>=8
 streamlit
 torch
 transformers
-opencv-python-headless
 numpy
 pillow
 huggingface_hub

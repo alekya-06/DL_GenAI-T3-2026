@@ -3,7 +3,6 @@ import io
 import os
 from pathlib import Path
 
-import cv2
 import numpy as np
 import streamlit as st
 import torch
@@ -80,17 +79,27 @@ def predict(img_rgb, models):
     return ids
 
 
+def _erode(m):
+    """3x3 binary erosion with plain NumPy (pixels outside the image count as background)."""
+    p = np.pad(m, 1, constant_values=False)
+    e = m.copy()
+    for dy in (0, 1, 2):
+        for dx in (0, 1, 2):
+            e &= p[dy:dy + m.shape[0], dx:dx + m.shape[1]]
+    return e
+
+
 def draw(img_rgb, ids, fill=0.25):
-    out = img_rgb.copy()
+    """Tint each defect region and draw a 1 px outline (the mask minus its eroded copy)."""
+    out = img_rgb.astype(np.float32)
     for c in range(1, 5):
-        m = (ids == c).astype(np.uint8)
+        m = ids == c
         if not m.any():
             continue
-        layer = out.copy(); layer[m > 0] = COLORS[c]
-        out = cv2.addWeighted(layer, fill, out, 1 - fill, 0)
-        cnt, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        cv2.drawContours(out, cnt, -1, COLORS[c], 1)
-    return out
+        color = np.array(COLORS[c], dtype=np.float32)
+        out[m] = (1 - fill) * out[m] + fill * color
+        out[m & ~_erode(m)] = color
+    return out.astype(np.uint8)
 
 
 st.set_page_config(page_title="Surface defect detector", layout="wide")
